@@ -1,5 +1,7 @@
 #include <iostream>
 #include <stdexcept>
+#include <limits>
+#include <cstdlib>
 using namespace std;
 
 class Machine
@@ -11,7 +13,7 @@ private:
 
 public:
 
-    // Default and parameterized constructor
+    // Constructor
     Machine(int id = 0, int running = 0, int downtime = 0)
     {
         machineID = id;
@@ -22,9 +24,9 @@ public:
     // Operator overloading for +=
     Machine& operator+=(int minutes)
     {
-        if (minutes < 0 || minutes > runningMinutes - downtimeMinutes)
+        if (minutes < 0)
         {
-            throw invalid_argument("Invalid breakdown interval!");
+            throw invalid_argument("Invalid breakdown minutes!");
         }
 
         downtimeMinutes += minutes;
@@ -34,7 +36,7 @@ public:
     // Operator overloading for -
     int operator-(const Machine &m) const
     {
-        return runningMinutes - m.runningMinutes;
+        return abs(runningMinutes - m.runningMinutes);
     }
 
     // Operator overloading for >
@@ -59,54 +61,72 @@ public:
     }
 };
 
+// Function to take valid input
+int getInput(string message)
+{
+    int value;
+
+    while (true)
+    {
+        cout << message;
+
+        if (cin >> value && value >= 0)
+        {
+            return value;
+        }
+
+        cout << "Invalid input! Enter a non-negative number.\n";
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
 int main()
 {
-    // Array of five Machine objects
-    Machine machines[5] =
-    {
-        Machine(1, 1000, 100),
-        Machine(2, 1200, 150),
-        Machine(3, 900, 80),
-        Machine(4, 1100, 200),
-        Machine(5, 1300, 120)
-    };
-
-    int minutes;
+    Machine machines[5];
 
     cout << "====================================\n";
     cout << " MACHINE BREAKDOWN & DOWNTIME ANALYZER\n";
     cout << "====================================\n";
 
-    // Adding breakdown intervals
-    cout << "\nEnter new breakdown minutes for each machine:\n";
+    // Taking details from user
+    cout << "\nEnter details for 5 machines:\n";
 
     for (int i = 0; i < 5; i++)
     {
-        cout << "\nMachine " << machines[i].getID()
-             << " breakdown minutes: ";
+        int running, downtime, breakdown;
 
-        cin >> minutes;
+        cout << "\n========== MACHINE " << i + 1 << " ==========\n";
+
+        running = getInput("Enter Running Time (minutes): ");
+
+        downtime = getInput("Enter Initial Downtime (minutes): ");
+
+        breakdown = getInput("Enter New Breakdown Minutes: ");
+
+        machines[i] = Machine(i + 1, running, downtime);
 
         try
         {
-            machines[i] += minutes;
-            cout << "Breakdown recorded successfully!";
+            machines[i] += breakdown;
+            cout << "Machine data recorded successfully!\n";
         }
         catch (const exception &e)
         {
-            cout << "Error: " << e.what();
+            cout << "Error: " << e.what() << endl;
         }
     }
 
-    // Comparing running time
-    cout << "\n\n====================================\n";
+    // Running time comparison
+    cout << "\n====================================\n";
     cout << " RUNNING TIME COMPARISON\n";
     cout << "====================================\n";
 
     cout << "Difference between Machine 2 and Machine 1: "
          << machines[1] - machines[0] << " minutes\n";
 
-    // Comparing downtime
+    // Downtime comparison
     cout << "\n====================================\n";
     cout << " DOWNTIME COMPARISON\n";
     cout << "====================================\n";
@@ -115,12 +135,16 @@ int main()
     {
         cout << "Machine 4 has more downtime than Machine 1.\n";
     }
-    else
+    else if (machines[0] > machines[3])
     {
         cout << "Machine 1 has more downtime than Machine 4.\n";
     }
+    else
+    {
+        cout << "Machine 1 and Machine 4 have equal downtime.\n";
+    }
 
-    // Sorting machines by downtime (descending order)
+    // Sorting machines by downtime (descending)
     for (int i = 0; i < 4; i++)
     {
         for (int j = i + 1; j < 5; j++)
